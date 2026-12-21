@@ -5,6 +5,7 @@ import {
   Building2,
   FolderLock,
   KeyRound,
+  Laptop,
   LogIn,
   LogOut,
   Moon,
@@ -70,6 +71,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link to="/files" className={navLinkClass('/files')}>
                   <FolderLock className="h-4 w-4" />
                   Encrypted Files
+                </Link>
+                <Link to="/devices" className={navLinkClass('/devices')}>
+                  <Laptop className="h-4 w-4" />
+                  Devices
                 </Link>
                 <Link to="/vault-keys" className={navLinkClass('/vault-keys')}>
                   <KeyRound className="h-4 w-4" />

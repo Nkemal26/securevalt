@@ -21,7 +21,7 @@ class Settings(BaseSettings):
 
     # Application
     app_name: str = "SecureVault"
-    app_version: str = "0.6.0-phase6"
+    app_version: str = "0.7.0-phase7"
     app_env: str = "development"
     debug: bool = False
     api_v1_prefix: str = "/api/v1"

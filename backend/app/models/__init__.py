@@ -1,4 +1,5 @@
 from app.models.crypto import EncryptionKeyMetadata, KeyEnvelope, RecoveryCredential
+from app.models.devices import Device, DeviceAgent
 from app.models.files import FileChunk, FileVersion, StorageObject, VaultFile
 from app.models.iam import (
     AuthToken,
@@ -22,6 +23,8 @@ from app.models.system import SystemSetting
 __all__ = [
     "AuthToken",
     "Department",
+    "Device",
+    "DeviceAgent",
     "EncryptionKeyMetadata",
     "FileChunk",
     "FileVersion",

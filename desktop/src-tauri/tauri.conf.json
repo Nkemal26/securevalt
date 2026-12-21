@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SecureVault Desktop Agent",
+  "version": "0.7.0",
+  "identifier": "com.securevault.desktop",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:5174",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SecureVault — Windows Zero-Knowledge Backup Agent",
+        "width": 1100,
+        "height": 740,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' http://127.0.0.1:8000 https://*; style-src 'self' 'unsafe-inline'"
+    }
+  }
+}

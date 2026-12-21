@@ -2,7 +2,7 @@
 
 > **Last Updated**: 2026-12-21  
 > **GitHub Remote**: `https://github.com/Nkemal26/securevalt.git` (`main`)  
-> **Current Phase**: Phase 6 Completed & Verified — Proceeding to Phase 7 (Device Management & Windows Desktop Backup Agent)
+> **Current Phase**: Phase 7 Completed & Verified — Proceeding to Phases 8 & 9 (Automated Backup Engine & Recovery / Disaster Resilience)
 
 ---
 
@@ -15,10 +15,9 @@
 | **Phase 3 / Module 2: Organizations & Multi-Tenancy (RLS)** | **Completed & Pushed** | Alembic `0003_organizations_and_rls`, seeded role-permission matrix, PostgreSQL `FORCE ROW LEVEL SECURITY` verified via raw SQL isolation tests, invitation acceptance, last-owner protection, MFA enforcement policy, and Organizations Governance UI. |
 | **Phase 4 / Module 3: Zero-Knowledge Encryption Engine** | **Completed & Pushed** | Alembic `0004_zk_key_management`, `zk_crypto.py` (AES-256-GCM chunked, zstd before encryption, canonical AAD, Merkle roots, Argon2id+HKDF, X25519/Ed25519), KDF/version anti-downgrade APIs, Web Crypto `zeroKnowledge.ts`, Vault Keys UI. |
 | **Phase 5 / Module 6: AWS S3 Storage & Cloud Infra** | **Completed & Pushed** | Real `boto3` SigV4 S3 service (`s3_service.py`), `/api/v1/storage/*`, complete Terraform AWS IaC, `AWS_DEPLOYMENT.md`. Live AWS bucket tests await user AWS credentials. |
-| **Phase 6 / Module 4 & 7: File Management & Deduplication** | **Completed & Verified** | Alembic `0005_files_and_storage` (`files`, `file_versions`, `storage_objects`, `file_chunks` + PostgreSQL RLS), SHA-256-verified chunk store dispatcher, tenant-isolated deduplication, immutable versioning, Trash/Restore, storage analytics, and zero-knowledge browser File Manager UI. |
-| **Phase 7 / Module 8 & 10: Windows Desktop Agent & Devices** | Next Up | `devices` & `device_agents` migration `0006` + RLS, device enrollment/heartbeat/revocation/isolation APIs, Devices Dashboard UI, and Tauri 2 + Rust Windows Backup Agent (`desktop/backup-agent/` + `desktop/src-tauri/` + `desktop/src/`). |
-| **Phase 8 / Module 5: Automated Backup Engine** | Not Started | Full/incremental/differential policies, Celery workers, retries, verification. |
-| **Phase 9: Recovery & Disaster Resilience** | Not Started | Point-in-time recovery points, cryptographic integrity verification, DR procedures. |
+| **Phase 6 / Module 4 & 7: File Management & Deduplication** | **Completed & Pushed** | Alembic `0005_files_and_storage`, SHA-256-verified chunk store, tenant-isolated deduplication, immutable versioning, Trash/Restore, storage analytics, File Manager UI. |
+| **Phase 7 / Module 8 & 10: Windows Desktop Agent & Devices** | **Completed & Verified** | Alembic `0006_devices_and_agents` (`devices`, `device_agents` + RLS), `/api/v1/devices/*` APIs, Devices Management UI, and complete Rust backup agent (`desktop/backup-agent/src/{crypto,watcher,offline_queue}.rs`) + Tauri 2 desktop shell (`desktop/src-tauri/`). *(Note: Rust compilation `cargo build` awaits installing `rustup` on host.)* |
+| **Phase 8 & 9 / Module 5: Automated Backup Engine & Recovery** | Next Up | `retention_policies`, `backup_policies`, `backup_jobs`, `backup_job_items`, `recovery_points`, `recovery_jobs` + RLS migration `0007`, full/incremental/differential backup execution, retry & verification, point-in-time recovery + cryptographic verification, Backup & Recovery Dashboard UI, and `BACKUP_AND_RECOVERY.md`. |
 | **Phase 10 / Module 9: AI Threat Detection** | Not Started | Telemetry ingestion, Isolation Forest, Random Forest, evaluated Autoencoder, rule engine, safe containment, AI dashboard. |
 | **Phase 11 / Module 11, 13, 14: SOC, Immutable Audit & Notifications** | Not Started | Incident workflow, hash-chained + Ed25519-signed audit ledger + external checkpoints, email/in-app notifications. |
 | **Phase 12 / Module 12 & 15: Secure File Sharing & Analytics** | Not Started | E2E encrypted sharing envelopes, analytics charts, PDF/CSV exports. |
@@ -47,6 +46,9 @@
 | 2026-12-21 | Phase 6 | Alembic `0005_files_and_storage` applied to PostgreSQL 18 | **PASS** | 4 file/version/chunk/storage tables + PostgreSQL `FORCE ROW LEVEL SECURITY` |
 | 2026-12-21 | Phase 6 | `pytest` (Phases 1–6, including dedup, v1 restore decryption, trash, RLS) | **PASS** | **20/20 passed** in 24.49s against live PostgreSQL 18 |
 | 2026-12-21 | Phase 6 | `frontend`: `tsc --noEmit` & `vite build` | **PASS** | 0 errors; 1647 modules bundled cleanly |
+| 2026-12-21 | Phase 7 | Alembic `0006_devices_and_agents` applied to PostgreSQL 18 | **PASS** | `devices` & `device_agents` tables + PostgreSQL `FORCE ROW LEVEL SECURITY` |
+| 2026-12-21 | Phase 7 | `pytest` (Phases 1–7, including device enroll/heartbeat/isolate/revoke/RLS) | **PASS** | **21/21 passed** in 26.82s against live PostgreSQL 18 |
+| 2026-12-21 | Phase 7 | `frontend`: `tsc --noEmit` & `vite build` | **PASS** | 0 errors; 1644 modules bundled cleanly |
 
 ---
 

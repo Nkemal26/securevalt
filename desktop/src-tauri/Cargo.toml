@@ -1,0 +1,15 @@
+[package]
+name = "securevault-desktop"
+version = "0.7.0"
+edition = "2021"
+description = "SecureVault Windows Desktop Backup Agent (Tauri 2)"
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+securevault-backup-agent = { path = "../backup-agent" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tauri = { version = "2.0", features = [] }
+tokio = { version = "1.40", features = ["full"] }

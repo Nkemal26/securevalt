@@ -123,3 +123,17 @@ All file and chunk endpoints enforce PostgreSQL `FORCE ROW LEVEL SECURITY` and s
 | `DELETE` | `/api/v1/files/{file_id}` | Bearer | Soft-delete to Trash while preserving historical versions |
 | `POST` | `/api/v1/files/{file_id}/restore-trash` | Bearer | Restore file/folder from Trash |
 | `GET` | `/api/v1/files/analytics/storage` | Bearer | Live PostgreSQL storage, compression, and deduplication savings analytics |
+
+---
+
+## 8. Device Management & Windows Desktop Agent (Phase 7)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/devices/register` | Bearer | Enroll Windows/desktop endpoint with Ed25519/X25519 keys & authorized folders; returns one-time `device_token` |
+| `GET` | `/api/v1/devices` | Bearer | List registered devices and agent health metrics (RLS-enforced) |
+| `POST` | `/api/v1/devices/{device_id}/heartbeat` | Bearer + `X-Device-Token` | Record agent telemetry & return authoritative `allow_backup_execution` status |
+| `PATCH` | `/api/v1/devices/{device_id}/folders` | Bearer | Update explicit allowlist of protected folders |
+| `POST` | `/api/v1/devices/{device_id}/isolate` | Bearer (`security:respond` in org) | Isolate suspected compromised device (halts backups while preserving cloud recovery points) |
+| `POST` | `/api/v1/devices/{device_id}/release-isolation` | Bearer (`security:respond` in org) | Release an isolated device back to active status |
+| `DELETE` | `/api/v1/devices/{device_id}` | Bearer | Permanently revoke endpoint and invalidate its device token |

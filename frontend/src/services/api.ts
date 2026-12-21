@@ -651,3 +651,56 @@ export const filesApi = {
   getStorageAnalytics: () =>
     requestJson<StorageAnalyticsInfo>('/files/analytics/storage', {}, true),
 };
+
+export interface DeviceInfo {
+  id: string;
+  owner_user_id: string;
+  organization_id: string | null;
+  name: string;
+  device_type: string;
+  os_version: string;
+  public_signing_key_ed25519: string;
+  public_exchange_key_x25519: string;
+  status: 'active' | 'isolated' | 'revoked';
+  isolation_reason: string | null;
+  authorized_folders_json: string[];
+  available_disk_bytes: number | null;
+  last_seen_at: string | null;
+  last_backup_at: string | null;
+  registered_at: string;
+  agent: {
+    agent_version: string;
+    health_status: string;
+    watched_folders_count: number;
+    offline_queue_depth: number;
+    last_heartbeat_at: string | null;
+  } | null;
+}
+
+export const devicesApi = {
+  list: () => requestJson<DeviceInfo[]>('/devices', {}, true),
+  register: (payload: {
+    name: string;
+    device_type: 'windows' | 'linux' | 'macos' | 'web';
+    os_version: string;
+    agent_version: string;
+    public_signing_key_ed25519: string;
+    public_exchange_key_x25519: string;
+    authorized_folders: string[];
+  }) =>
+    requestJson<{ device: DeviceInfo; device_token: string; message: string }>(
+      '/devices/register',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  isolate: (deviceId: string, reason: string) =>
+    requestJson<DeviceInfo>(
+      `/devices/${deviceId}/isolate`,
+      { method: 'POST', body: JSON.stringify({ reason }) },
+      true
+    ),
+  releaseIsolation: (deviceId: string) =>
+    requestJson<DeviceInfo>(`/devices/${deviceId}/release-isolation`, { method: 'POST' }, true),
+  revoke: (deviceId: string) =>
+    requestJson<{ message: string }>(`/devices/${deviceId}`, { method: 'DELETE' }, true),
+};
