@@ -1,5 +1,6 @@
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || '/api/v1';
+import { useAuthStore, type UserProfile } from '../stores/authStore';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
 
 export interface SystemHealthResponse {
   status: 'healthy' | 'degraded';
@@ -48,20 +49,248 @@ export interface PublicSettingsResponse {
   }>;
 }
 
-async function fetchJson<T>(path: string): Promise<T> {
+export interface RegisterResponse {
+  user: UserProfile;
+  email_verification_required: boolean;
+  message: string;
+  dev_verification_token?: string | null;
+}
+
+export interface TokenPairResponse {
+  mfa_required: boolean;
+  access_token?: string | null;
+  refresh_token?: string | null;
+  token_type: string;
+  expires_in?: number | null;
+  session_id?: string | null;
+  mfa_challenge_token?: string | null;
+  available_mfa_methods: string[];
+  suspicious_login_detected: boolean;
+  risk_factors: string[];
+  user?: UserProfile | null;
+}
+
+export interface SessionInfo {
+  id: string;
+  device_name: string | null;
+  device_fingerprint: string | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  is_revoked: boolean;
+  revoked_reason: string | null;
+  rotation_count: number;
+  expires_at: string;
+  last_seen_at: string;
+  created_at: string;
+  is_current: boolean;
+}
+
+export interface MfaMethodInfo {
+  id: string;
+  method_type: string;
+  label: string;
+  is_verified: boolean;
+  is_primary: boolean;
+  last_used_at: string | null;
+  created_at: string;
+  remaining_recovery_codes?: number | null;
+}
+
+export interface LoginHistoryEntry {
+  id: string;
+  attempted_email: string;
+  event_type: string;
+  outcome: string;
+  failure_reason: string | null;
+  ip_address: string | null;
+  user_agent: string | null;
+  is_suspicious: boolean;
+  risk_score: number;
+  risk_factors_json: string[];
+  created_at: string;
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function requestJson<T>(
+  path: string,
+  options: RequestInit = {},
+  authenticated = false,
+  retryOn401 = true
+): Promise<T> {
+  const headers = new Headers(options.headers);
+  headers.set('Accept', 'application/json');
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+
+  if (authenticated) {
+    const token = useAuthStore.getState().accessToken;
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+  }
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      Accept: 'application/json',
-    },
+    ...options,
+    headers,
     credentials: 'include',
   });
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+  if (response.status === 401 && authenticated && retryOn401) {
+    const refreshToken = useAuthStore.getState().refreshToken;
+    if (refreshToken) {
+      try {
+        const refreshed = await requestJson<TokenPairResponse>(
+          '/auth/refresh',
+          {
+            method: 'POST',
+            body: JSON.stringify({ refresh_token: refreshToken }),
+          },
+          false,
+          false
+        );
+        if (refreshed.access_token && refreshed.refresh_token && refreshed.user) {
+          useAuthStore.getState().setSession({
+            accessToken: refreshed.access_token,
+            refreshToken: refreshed.refresh_token,
+            sessionId: refreshed.session_id,
+            user: refreshed.user,
+          });
+          return requestJson<T>(path, options, true, false);
+        }
+      } catch {
+        useAuthStore.getState().clearAuth();
+      }
+    }
   }
+
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}: ${response.statusText}`;
+    try {
+      const errBody = await response.json();
+      if (typeof errBody.detail === 'string') {
+        detail = errBody.detail;
+      } else if (Array.isArray(errBody.detail) && errBody.detail[0]?.msg) {
+        detail = errBody.detail[0].msg;
+      }
+    } catch {
+      // keep default status text
+    }
+    throw new ApiError(response.status, detail);
+  }
+
   return (await response.json()) as T;
 }
 
 export const systemApi = {
-  getSystemHealth: () => fetchJson<SystemHealthResponse>('/health/system'),
-  getPublicSettings: () => fetchJson<PublicSettingsResponse>('/system/settings/public'),
+  getSystemHealth: () => requestJson<SystemHealthResponse>('/health/system'),
+  getPublicSettings: () => requestJson<PublicSettingsResponse>('/system/settings/public'),
+};
+
+export const authApi = {
+  register: (payload: {
+    email: string;
+    password: string;
+    full_name: string;
+    account_type: 'individual' | 'organization_member';
+  }) =>
+    requestJson<RegisterResponse>('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  verifyEmail: (token: string) =>
+    requestJson<UserProfile>('/auth/verify-email', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    }),
+
+  login: (payload: { email: string; password: string; device_name?: string }) =>
+    requestJson<TokenPairResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  verifyMfa: (payload: {
+    mfa_challenge_token: string;
+    method: 'totp' | 'recovery_code';
+    code: string;
+  }) =>
+    requestJson<TokenPairResponse>('/auth/mfa/verify', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  logout: () => requestJson<{ message: string }>('/auth/logout', { method: 'POST' }, true),
+
+  logoutAll: () =>
+    requestJson<{ message: string }>('/auth/logout-all', { method: 'POST' }, true),
+
+  listSessions: () => requestJson<SessionInfo[]>('/auth/sessions', {}, true),
+
+  revokeSession: (sessionId: string) =>
+    requestJson<{ message: string }>(`/auth/sessions/${sessionId}`, { method: 'DELETE' }, true),
+
+  setupTotp: () =>
+    requestJson<{ method_id: string; secret: string; provisioning_uri: string; issuer: string }>(
+      '/auth/mfa/totp/setup',
+      { method: 'POST' },
+      true
+    ),
+
+  verifyTotpSetup: (payload: { method_id: string; code: string }) =>
+    requestJson<{ mfa_enabled: boolean; recovery_codes: string[]; message: string }>(
+      '/auth/mfa/totp/verify-setup',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+
+  listMfaMethods: () => requestJson<MfaMethodInfo[]>('/auth/mfa/methods', {}, true),
+
+  deleteMfaMethod: (methodId: string) =>
+    requestJson<{ message: string }>(`/auth/mfa/methods/${methodId}`, { method: 'DELETE' }, true),
+
+  regenerateRecoveryCodes: () =>
+    requestJson<{ mfa_enabled: boolean; recovery_codes: string[]; message: string }>(
+      '/auth/mfa/recovery-codes/regenerate',
+      { method: 'POST' },
+      true
+    ),
+
+  requestPasswordReset: (email: string) =>
+    requestJson<{ message: string; dev_reset_token?: string | null }>(
+      '/auth/password-reset/request',
+      { method: 'POST', body: JSON.stringify({ email }) }
+    ),
+
+  confirmPasswordReset: (payload: { token: string; new_password: string }) =>
+    requestJson<{ message: string }>('/auth/password-reset/confirm', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  changePassword: (payload: { current_password: string; new_password: string }) =>
+    requestJson<{ message: string }>(
+      '/auth/change-password',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+};
+
+export const usersApi = {
+  getMe: () => requestJson<UserProfile>('/users/me', {}, true),
+  updateMe: (payload: { full_name?: string }) =>
+    requestJson<UserProfile>(
+      '/users/me',
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      true
+    ),
+  getLoginHistory: () => requestJson<LoginHistoryEntry[]>('/users/me/login-history', {}, true),
 };

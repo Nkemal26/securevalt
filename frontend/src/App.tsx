@@ -1,13 +1,42 @@
+import { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AppShell } from './components/AppShell';
+import { AccountSecurityPage } from './pages/AccountSecurityPage';
+import { LoginPage } from './pages/LoginPage';
+import { PasswordResetPage } from './pages/PasswordResetPage';
+import { RegisterPage } from './pages/RegisterPage';
 import { SystemStatusPage } from './pages/SystemStatusPage';
+import { useAuthStore } from './stores/authStore';
+
+function RequireAuth({ children }: { children: ReactNode }) {
+  const accessToken = useAuthStore((s) => s.accessToken);
+  if (!accessToken) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
 
 export function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<SystemStatusPage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AppShell>
+        <Routes>
+          <Route path="/" element={<Navigate to="/status" replace />} />
+          <Route path="/status" element={<SystemStatusPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/reset-password" element={<PasswordResetPage />} />
+          <Route
+            path="/security"
+            element={
+              <RequireAuth>
+                <AccountSecurityPage />
+              </RequireAuth>
+            }
+          />
+          <Route path="*" element={<Navigate to="/status" replace />} />
+        </Routes>
+      </AppShell>
     </BrowserRouter>
   );
 }

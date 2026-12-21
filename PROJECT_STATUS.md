@@ -1,7 +1,8 @@
 # SecureVault — Project Status
 
 > **Last Updated**: 2026-12-21  
-> **Current Phase**: Phase 1 Completed & Verified — Ready to Push to GitHub and Begin Phase 2
+> **GitHub Remote**: `https://github.com/Nkemal26/securevalt.git` (`main`)  
+> **Current Phase**: Phase 2 Completed & Verified — Proceeding to Phase 3 (Organizations & PostgreSQL RLS)
 
 ---
 
@@ -9,9 +10,9 @@
 
 | Phase / Module | Status | Verified Details |
 |---|---|---|
-| **Phase 1: Project Initialization & Architecture** | **Completed** | Git repo initialized (`main`), full directory structure created, architecture/ERD/encryption/key-mgmt/threat-model/security docs written, Docker Compose & Dockerfiles configured, FastAPI + SQLAlchemy + Alembic + Redis/Celery + React/TS/Vite/Tailwind configured, Alembic `0001_initial_bootstrap` applied to real PostgreSQL 18, live frontend-backend HTTP communication verified, `tsc` + `vite build` + `pytest` (3/3) passing. |
-| **Phase 2 / Module 1: Identity & Access Management** | Not Started | Next phase: Argon2id auth, JWT + rotating refresh tokens, TOTP MFA, recovery codes, WebAuthn/Passkeys, session management, login history, rate limiting, suspicious login detection, Auth UI. |
-| **Phase 3 / Module 2: Organizations & Multi-Tenancy (RLS)** | Not Started | Organizations, departments, invitations, RBAC/ABAC, PostgreSQL Row-Level Security, multi-tenant isolation tests. |
+| **Phase 1: Project Initialization & Architecture** | **Completed & Pushed** | Git repo, full layout, architecture/ERD/encryption/key-mgmt/threat-model/security docs, Docker Compose, FastAPI + Alembic `0001_initial_bootstrap` + React/TS/Vite/Tailwind verified live. |
+| **Phase 2 / Module 1: Identity & Access Management** | **Completed & Verified** | Alembic `0002_identity_access_management` (8 tables + 7 seeded roles + 14 seeded permissions), Argon2id password hashing, email verification, JWT + rotating refresh tokens with reuse-detection family revocation, AES-256-GCM encrypted TOTP MFA, 10 single-use recovery codes, cryptographic WebAuthn/Passkey ECDSA/Ed25519 verification + signCount replay guard, sliding-window rate limiter, suspicious login risk scoring & brute-force lockout, password reset/change, admin account suspension, and complete React auth & account security UI. |
+| **Phase 3 / Module 2: Organizations & Multi-Tenancy (RLS)** | Next Up | Organizations, departments, invitations, member roles, quotas, PostgreSQL Row-Level Security (`FORCE ROW LEVEL SECURITY`), tenant isolation tests, org dashboard UI. |
 | **Phase 4 / Module 3: Zero-Knowledge Encryption Engine** | Not Started | Specification completed in `docs/security/ENCRYPTION_DESIGN.md` and `KEY_MANAGEMENT.md`. |
 | **Phase 5 / Module 6: AWS S3 Storage & Cloud Infra** | Not Started | Requires real AWS credentials & S3 buckets for live cloud verification. |
 | **Phase 6 / Module 4 & 7: File Management & Deduplication** | Not Started | Chunked uploads, folders, versions, trash, tenant-isolated deduplication, compression before encryption. |
@@ -27,60 +28,21 @@
 
 ---
 
-## Local Environment Inspection
+## Test & Verification Log
 
-- **Installed & Verified**:
-  - Git `2.54.0.windows.1`
-  - Python `3.14.7` (virtual environment at `backend/.venv`, 70 packages installed cleanly)
-  - Node.js `v24.20.0`, npm `11.19.0` (180 packages installed cleanly in `frontend/node_modules`)
-  - PostgreSQL `18.3` (`psql`, `initdb`, `pg_ctl`, `postgres` verified live with local cluster in ignored `postgres_data/`)
-  - Docker `29.8.1` (Docker Desktop daemon currently stopped on host)
-- **Not Yet Installed on Host**:
-  - `gh` (GitHub CLI) — not installed; pushing requires a GitHub repository URL (`origin`) and Git credentials.
-  - `cargo` / `rustc` — required for Phase 7 (Tauri 2 + Rust Windows Desktop Backup Agent).
-  - Native Redis — Redis can be run via Docker Desktop (`docker compose up -d redis`) once Docker Desktop is started.
-  - `terraform` — required in Phase 15 for validating/applying AWS Terraform IaC.
-
----
-
-## Required Environment Variables
-
-See [`.env.example`](.env.example). Local `.env` (gitignored) was generated with random 256-bit cryptographic secrets for local verification.
-
-Key external variables needed for later phases:
-- `AWS_REGION`, `AWS_ACCESS_KEY_ID` / IAM Role, `AWS_SECRET_ACCESS_KEY`, `AWS_S3_BUCKET`, `AWS_S3_DR_REPLICA_BUCKET` (Phase 5+)
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` (Phase 11+ email notifications)
+| Date (UTC) | Phase | Check | Result | Details |
+|---|---|---|---|---|
+| 2026-12-21 | Phase 1 | Frontend build, Alembic `0001`, live Vite->FastAPI->PostgreSQL 18, `pytest` (3/3) | **PASS** | Pushed to `origin/main` (`69c0286`) |
+| 2026-12-21 | Phase 2 | Alembic `0002_identity_access_management` applied to PostgreSQL 18 | **PASS** | 8 IAM tables + 7 roles + 14 permissions seeded |
+| 2026-12-21 | Phase 2 | `pytest` (`test_phase1_foundation.py` + `test_phase2_iam.py`) | **PASS** | **9/9 passed** in 17.59s against live PostgreSQL 18 |
+| 2026-12-21 | Phase 2 | `frontend`: `tsc --noEmit` & `vite build` | **PASS** | 0 errors; 1638 modules bundled cleanly |
 
 ---
 
 ## External Dependencies
 
-- **GitHub Remote Repository**: Pending user-provided GitHub repository URL so every phase commit can be pushed to GitHub immediately.
-- **Redis Server**: Not running locally yet (`redis=unavailable` honestly reported by `/api/v1/health/system`); start Docker Desktop and run `docker compose up -d redis` to enable live Redis/Celery.
-- **AWS Account & S3 Buckets**: Not configured yet (`aws_s3=not_configured` honestly reported by `/api/v1/health/system`).
-
----
-
-## Known Bugs & Security Issues
-
-- None blocking in Phase 1.
-- Note: `npm install` reported 2 advisories in transitive dev/chart dependencies (`recharts@2.15.4` deprecation notice); will evaluate upgrading Recharts to v3 and running `npm audit` during Phase 13 security hardening.
-
----
-
-## Test & Verification Log
-
-| Date (UTC) | Check | Result | Details |
-|---|---|---|---|
-| 2026-12-21 | `frontend`: `npm run typecheck` (`tsc --noEmit`) | **PASS** | 0 TypeScript errors |
-| 2026-12-21 | `frontend`: `npm run build` (`tsc -b && vite build`) | **PASS** | 1632 modules bundled cleanly (`dist/` produced) |
-| 2026-12-21 | `alembic upgrade head` against PostgreSQL 18.3 | **PASS** | Applied `0001_initial_bootstrap` (`pgcrypto` + `system_settings`) |
-| 2026-12-21 | Live Frontend (`:5173`) -> Backend (`:8000`) -> PostgreSQL 18 | **PASS** | `/api/v1/health/system` returned `pg=connected`, `alembic=0001_initial_bootstrap`, `redis=unavailable`, `aws_s3=not_configured`; `/api/v1/system/settings/public` returned 2 real PostgreSQL rows |
-| 2026-12-21 | `backend`: `pytest` (`tests/unit/test_phase1_foundation.py`) | **PASS** | 3/3 passed in 4.31s |
-
----
-
-## Deployment Status
-
-- **Local Development**: Verified (PostgreSQL 18 + FastAPI + React Vite). Redis/Celery ready via `docker-compose.yml` once Docker Desktop is started.
-- **AWS Staging / Production**: Not yet deployed (Phase 5 / Phase 15).
+- **GitHub Remote**: Connected (`https://github.com/Nkemal26/securevalt.git`, `http.sslBackend=openssl`).
+- **PostgreSQL 18**: Local project cluster verified (`postgres_data/`, gitignored).
+- **Redis**: Optional local Docker service (`docker compose up -d redis`); rate limiter automatically falls back with a 30s circuit breaker when Redis is offline.
+- **AWS Account & S3 Buckets**: Needed in Phase 5+ for real S3 uploads (honestly reported `not_configured` until supplied).
+- **Rust / Cargo**: Needed in Phase 7 to compile the Tauri 2 + Rust Windows Desktop Agent.
