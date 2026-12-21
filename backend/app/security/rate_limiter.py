@@ -21,9 +21,20 @@ class RateLimiter:
         self._redis_unavailable_until: float = 0.0
 
     def reset(self) -> None:
-        """Clears in-memory windows (used in isolated test fixtures)."""
+        """Clears both in-memory and Redis rate-limit windows (used in isolated test fixtures)."""
         with self._lock:
             self._memory_windows.clear()
+        if time.monotonic() >= self._redis_unavailable_until:
+            try:
+                client = get_redis_client()
+                try:
+                    keys = list(client.scan_iter(match="sv:rl:*", count=500))
+                    if keys:
+                        client.delete(*keys)
+                finally:
+                    client.close()
+            except Exception:  # noqa: BLE001
+                self._redis_unavailable_until = time.monotonic() + 30.0
 
     def check(self, key: str, *, max_requests: int, window_seconds: int = 60) -> None:
         settings = get_settings()

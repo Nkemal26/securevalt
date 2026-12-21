@@ -14,12 +14,12 @@ jobs:
         image: postgres:16-alpine
         env:
           POSTGRES_DB: securevault
-          POSTGRES_USER: securevault_app
-          POSTGRES_PASSWORD: ci_securevault_password
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_admin_password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -48,6 +48,24 @@ jobs:
           python-version: "3.12"
       - name: Install backend dependencies
         run: pip install -r backend/requirements.txt
+      - name: Bootstrap non-superuser PostgreSQL role (enforces FORCE RLS)
+        run: |
+          python - <<'PY'
+          import psycopg
+          with psycopg.connect(
+              "postgresql://postgres:ci_postgres_admin_password@localhost:5432/securevault",
+              autocommit=True,
+          ) as conn:
+              conn.execute("CREATE EXTENSION IF NOT EXISTS pgcrypto;")
+              conn.execute(
+                  "CREATE ROLE securevault_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD 'ci_securevault_password';"
+              )
+              conn.execute("ALTER DATABASE securevault OWNER TO securevault_app;")
+              conn.execute("ALTER SCHEMA public OWNER TO securevault_app;")
+              conn.execute("GRANT ALL PRIVILEGES ON DATABASE securevault TO securevault_app;")
+              conn.execute("GRANT ALL ON SCHEMA public TO securevault_app;")
+          print("Bootstrapped non-superuser role securevault_app (NOBYPASSRLS)")
+          PY
       - name: Train & evaluate AI threat detection models
         run: python ai-models/training/train_ransomware_models.py
       - name: Apply Alembic migrations (0001 - head)
@@ -55,7 +73,7 @@ jobs:
         run: alembic upgrade head
       - name: Run full pytest suite (Unit, Integration, Security, 15-Step E2E)
         working-directory: backend
-        run: pytest
+        run: pytest -v --tb=short
 
   frontend-build:
     runs-on: ubuntu-latest
