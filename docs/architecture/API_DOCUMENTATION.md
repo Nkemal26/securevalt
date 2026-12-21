@@ -77,3 +77,18 @@ All organization endpoints enforce both FastAPI RBAC/ABAC checks and PostgreSQL 
 | `GET` | `/api/v1/organizations/{org_id}/members` | Active Member | List organization members and pending invitations |
 | `PATCH` | `/api/v1/organizations/{org_id}/members/{member_id}` | `orgs:members_manage` | Update member role, department, or status (protects last owner) |
 | `DELETE` | `/api/v1/organizations/{org_id}/members/{member_id}` | `orgs:members_manage` | Remove member (protects last owner) |
+
+---
+
+## 5. Zero-Knowledge Key Management (Phase 4)
+
+All endpoints store ONLY key metadata, public keys, commitment hashes, and client-encrypted AES-256-GCM / X25519 key envelopes. Plaintext keys are never accepted or stored. KDF floors and monotonic key-version anti-downgrade checks are strictly enforced.
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/keys/vault/initialize` | Bearer | Initialize user's zero-knowledge UMK metadata, password-wrapped envelope, and recovery-wrapped bundle |
+| `GET` | `/api/v1/keys/vault/bootstrap` | Bearer | Fetch KDF parameters, active UMK envelopes, and recovery metadata for local client unlock |
+| `POST` | `/api/v1/keys/envelopes` | Bearer | Register a file DEK, device key, or org recovery key with wrapped recipient envelopes |
+| `GET` | `/api/v1/keys` | Bearer | List caller's personal or organization-scoped key metadata (RLS-enforced) |
+| `POST` | `/api/v1/keys/{key_id}/rotate` | Bearer | Rotate key metadata to a strictly higher `key_version` and store fresh wrapped envelopes |
+| `POST` | `/api/v1/keys/recovery/verify` | Bearer | Verify client-computed recovery key commitment hash without transmitting the recovery key |

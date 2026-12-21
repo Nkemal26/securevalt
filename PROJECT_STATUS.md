@@ -2,7 +2,7 @@
 
 > **Last Updated**: 2026-12-21  
 > **GitHub Remote**: `https://github.com/Nkemal26/securevalt.git` (`main`)  
-> **Current Phase**: Phase 3 Completed & Verified — Proceeding to Phase 4 (End-to-End Zero-Knowledge Encryption Engine)
+> **Current Phase**: Phase 4 Completed & Verified — Proceeding to Phase 5 (AWS S3 Storage & Cloud Infrastructure)
 
 ---
 
@@ -12,9 +12,9 @@
 |---|---|---|
 | **Phase 1: Project Initialization & Architecture** | **Completed & Pushed** | Git repo, full layout, architecture/ERD/encryption/key-mgmt/threat-model/security docs, Docker Compose, FastAPI + Alembic `0001_initial_bootstrap` + React/TS/Vite/Tailwind verified live. |
 | **Phase 2 / Module 1: Identity & Access Management** | **Completed & Pushed** | Alembic `0002_identity_access_management`, Argon2id, email verification, JWT + refresh rotation with reuse detection, AES-256-GCM TOTP, 10 recovery codes, WebAuthn/Passkey verification, rate limiter, suspicious login scoring, Auth UI. |
-| **Phase 3 / Module 2: Organizations & Multi-Tenancy (RLS)** | **Completed & Verified** | Alembic `0003_organizations_and_rls` (`organizations`, `departments`, `organization_members`, `subscriptions`, `usage_records`), seeded role-permission matrix, PostgreSQL `FORCE ROW LEVEL SECURITY` verified via raw SQL isolation tests, invitation acceptance, last-owner protection, MFA enforcement policy, and Organizations Governance UI. |
-| **Phase 4 / Module 3: Zero-Knowledge Encryption Engine** | Next Up | Client Web Crypto + Python cryptographic reference engine (AES-256-GCM chunked encryption, unique 96-bit nonces, canonical AAD, Argon2id/HKDF key hierarchy, X25519/Ed25519 key envelopes, key rotation, recovery key flows, and key-metadata/envelope APIs). |
-| **Phase 5 / Module 6: AWS S3 Storage & Cloud Infra** | Not Started | Requires real AWS credentials & S3 buckets for live cloud verification. |
+| **Phase 3 / Module 2: Organizations & Multi-Tenancy (RLS)** | **Completed & Pushed** | Alembic `0003_organizations_and_rls`, seeded role-permission matrix, PostgreSQL `FORCE ROW LEVEL SECURITY` verified via raw SQL isolation tests, invitation acceptance, last-owner protection, MFA enforcement policy, and Organizations Governance UI. |
+| **Phase 4 / Module 3: Zero-Knowledge Encryption Engine** | **Completed & Verified** | Alembic `0004_zk_key_management` (`encryption_key_metadata`, `key_envelopes`, `recovery_credentials` + PostgreSQL RLS), client reference engine (`zk_crypto.py`) with AES-256-GCM chunked encryption, zstd compression before encryption, unique 96-bit nonces, canonical AAD, Merkle roots, Argon2id+HKDF subkeys, X25519/Ed25519 envelopes, KDF/version anti-downgrade APIs, Web Crypto browser engine (`zeroKnowledge.ts`), and Vault Keys UI. |
+| **Phase 5 / Module 6: AWS S3 Storage & Cloud Infra** | Next Up | Real `boto3` AWS S3 integration (multipart, presigned URLs, Versioning, Object Lock metadata, verification, quotas), Terraform AWS IaC modules, and `AWS_DEPLOYMENT.md` DR guide. |
 | **Phase 6 / Module 4 & 7: File Management & Deduplication** | Not Started | Chunked uploads, folders, versions, trash, tenant-isolated deduplication, compression before encryption. |
 | **Phase 7 / Module 8 & 10: Windows Desktop Agent & Devices** | Not Started | Requires Rust/Cargo toolchain on host to compile Tauri 2 + Rust backup agent. |
 | **Phase 8 / Module 5: Automated Backup Engine** | Not Started | Full/incremental/differential policies, Celery workers, retries, verification. |
@@ -39,6 +39,9 @@
 | 2026-12-21 | Phase 3 | Alembic `0003_organizations_and_rls` applied to PostgreSQL 18 | **PASS** | 5 org/tenant tables + role-permission matrix + `FORCE ROW LEVEL SECURITY` policies |
 | 2026-12-21 | Phase 3 | `pytest` (Phases 1–3, including raw SQL RLS isolation) | **PASS** | **11/11 passed** in 18.23s against live PostgreSQL 18 |
 | 2026-12-21 | Phase 3 | `frontend`: `tsc --noEmit` & `vite build` | **PASS** | 0 errors; 1639 modules bundled cleanly |
+| 2026-12-21 | Phase 4 | Alembic `0004_zk_key_management` applied to PostgreSQL 18 | **PASS** | 3 ZK key/envelope/recovery tables + PostgreSQL `FORCE ROW LEVEL SECURITY` |
+| 2026-12-21 | Phase 4 | `pytest` (Phases 1–4, including tamper/AAD/reordering/downgrade tests) | **PASS** | **15/15 passed** in 22.22s against live PostgreSQL 18 |
+| 2026-12-21 | Phase 4 | `frontend`: `tsc --noEmit` & `vite build` | **PASS** | 0 errors; 1641 modules bundled cleanly |
 
 ---
 

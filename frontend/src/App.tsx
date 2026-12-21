@@ -7,6 +7,7 @@ import { OrganizationsPage } from './pages/OrganizationsPage';
 import { PasswordResetPage } from './pages/PasswordResetPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SystemStatusPage } from './pages/SystemStatusPage';
+import { VaultKeysPage } from './pages/VaultKeysPage';
 import { useAuthStore } from './stores/authStore';
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -40,6 +41,14 @@ export function App() {
             element={
               <RequireAuth>
                 <OrganizationsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/vault-keys"
+            element={
+              <RequireAuth>
+                <VaultKeysPage />
               </RequireAuth>
             }
           />

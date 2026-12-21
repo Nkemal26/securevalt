@@ -427,3 +427,65 @@ export const orgsApi = {
   listRoles: (orgId: string) =>
     requestJson<RolePermissionMatrix[]>(`/organizations/${orgId}/roles`, {}, true),
 };
+
+export interface KeyEnvelopeInfo {
+  id: string;
+  key_metadata_id: string;
+  recipient_type: string;
+  recipient_id: string;
+  wrapping_algorithm: string;
+  ephemeral_public_key_b64: string | null;
+  nonce_b64: string;
+  wrapped_key_ciphertext_b64: string;
+  aad_b64: string;
+  key_version: number;
+  is_revoked: boolean;
+  created_at: string;
+}
+
+export interface KeyMetadataInfo {
+  id: string;
+  owner_user_id: string;
+  organization_id: string | null;
+  key_scope: string;
+  algorithm: string;
+  protocol_version: string;
+  key_version: number;
+  status: string;
+  public_key_b64: string | null;
+  key_fingerprint_sha256: string;
+  created_at: string;
+  rotated_at: string | null;
+  envelopes: KeyEnvelopeInfo[];
+}
+
+export interface VaultBootstrapInfo {
+  initialized: boolean;
+  kdf_salt_b64?: string | null;
+  kdf_params_json: Record<string, unknown>;
+  public_identity_key_ed25519?: string | null;
+  public_exchange_key_x25519?: string | null;
+  umk_metadata?: KeyMetadataInfo | null;
+  recovery_credential?: {
+    id: string;
+    recovery_type: string;
+    key_commitment_hash: string;
+    last_verified_at: string | null;
+  } | null;
+}
+
+export const keysApi = {
+  getVaultBootstrap: () => requestJson<VaultBootstrapInfo>('/keys/vault/bootstrap', {}, true),
+  initializeVault: (payload: Record<string, unknown>) =>
+    requestJson<VaultBootstrapInfo>(
+      '/keys/vault/initialize',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  verifyRecoveryCommitment: (key_commitment_hash: string) =>
+    requestJson<{ id: string; last_verified_at: string }>(
+      '/keys/recovery/verify',
+      { method: 'POST', body: JSON.stringify({ key_commitment_hash }) },
+      true
+    ),
+};

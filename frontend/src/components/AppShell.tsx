@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Building2,
+  KeyRound,
   LogIn,
   LogOut,
   Moon,
@@ -65,6 +66,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {user ? (
               <>
+                <Link to="/vault-keys" className={navLinkClass('/vault-keys')}>
+                  <KeyRound className="h-4 w-4" />
+                  Vault Keys
+                </Link>
                 <Link to="/organizations" className={navLinkClass('/organizations')}>
                   <Building2 className="h-4 w-4" />
                   Organizations

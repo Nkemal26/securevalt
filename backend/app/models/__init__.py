@@ -1,3 +1,4 @@
+from app.models.crypto import EncryptionKeyMetadata, KeyEnvelope, RecoveryCredential
 from app.models.iam import (
     AuthToken,
     LoginHistory,
@@ -20,11 +21,14 @@ from app.models.system import SystemSetting
 __all__ = [
     "AuthToken",
     "Department",
+    "EncryptionKeyMetadata",
+    "KeyEnvelope",
     "LoginHistory",
     "MfaMethod",
     "Organization",
     "OrganizationMember",
     "Permission",
+    "RecoveryCredential",
     "Role",
     "RolePermission",
     "Subscription",
