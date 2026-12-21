@@ -888,3 +888,92 @@ export const securityOpsApi = {
   markNotificationRead: (id: string) =>
     requestJson<{ message: string }>(`/notifications/${id}/read`, { method: 'POST' }, true),
 };
+
+export interface AnalyticsSummaryInfo {
+  generated_at_utc: string;
+  scope: string;
+  backups: {
+    total_jobs: number;
+    completed_jobs: number;
+    failed_jobs: number;
+    paused_jobs: number;
+    success_rate_pct: number;
+    recovery_points_count: number;
+    preserved_recovery_points: number;
+  };
+  recovery: {
+    total_recovery_jobs: number;
+    verified_recoveries: number;
+  };
+  storage: {
+    versions_count: number;
+    logical_bytes: number;
+    stored_ciphertext_bytes: number;
+  };
+  devices: {
+    total: number;
+    active: number;
+    isolated: number;
+    revoked: number;
+  };
+  security: {
+    threat_detections: number;
+    incidents_total: number;
+    incidents_open: number;
+    incidents_contained_or_resolved: number;
+  };
+}
+
+export interface SharedResourceInfo {
+  id: string;
+  file_id: string;
+  allow_download: boolean;
+  password_protected: boolean;
+  max_downloads: number | null;
+  download_count: number;
+  expires_at: string | null;
+  revoked_at: string | null;
+  created_at: string;
+  share_token?: string | null;
+  recipients: Array<{
+    id: string;
+    recipient_email: string;
+    can_download: boolean;
+    revoked_at: string | null;
+    accessed_at: string | null;
+  }>;
+}
+
+export const reportsAndSharingApi = {
+  getSummary: () => requestJson<AnalyticsSummaryInfo>('/reports/summary', {}, true),
+  downloadReport: async (format: 'pdf' | 'csv') => {
+    const token = useAuthStore.getState().accessToken;
+    const resp = await fetch(`${API_BASE_URL}/reports/export/${format}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'include',
+    });
+    if (!resp.ok) throw new ApiError(resp.status, `Export failed (${resp.status})`);
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `securevault-report.${format}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  },
+  listShares: () => requestJson<SharedResourceInfo[]>('/shares', {}, true),
+  createShare: (payload: {
+    file_id: string;
+    recipient_email: string;
+    password?: string;
+    max_downloads?: number;
+    expires_in_hours?: number;
+  }) =>
+    requestJson<SharedResourceInfo>(
+      '/shares',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  revokeShare: (shareId: string) =>
+    requestJson<{ message: string }>(`/shares/${shareId}`, { method: 'DELETE' }, true),
+};

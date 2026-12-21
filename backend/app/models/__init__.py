@@ -33,6 +33,7 @@ from app.models.security_ops import (
     SecurityIncident,
     ThreatDetection,
 )
+from app.models.sharing import SharedResource, SharingRecipient
 from app.models.system import SystemSetting
 
 __all__ = [

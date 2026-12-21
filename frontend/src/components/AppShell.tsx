@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  BarChart3,
   Building2,
   FolderLock,
   HardDriveDownload,
@@ -85,6 +86,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link to="/soc" className={navLinkClass('/soc')}>
                   <ShieldAlert className="h-4 w-4" />
                   SOC &amp; AI
+                </Link>
+                <Link to="/analytics" className={navLinkClass('/analytics')}>
+                  <BarChart3 className="h-4 w-4" />
+                  Reports &amp; Sharing
                 </Link>
                 <Link to="/vault-keys" className={navLinkClass('/vault-keys')}>
                   <KeyRound className="h-4 w-4" />

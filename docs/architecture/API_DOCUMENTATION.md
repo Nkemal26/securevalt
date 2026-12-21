@@ -172,3 +172,17 @@ All file and chunk endpoints enforce PostgreSQL `FORCE ROW LEVEL SECURITY` and s
 | `POST` | `/api/v1/audit/checkpoint` | Bearer | Anchor signed external audit checkpoint |
 | `GET` | `/api/v1/notifications` | Bearer | List user security and backup notifications |
 | `POST` | `/api/v1/notifications/{id}/read` | Bearer | Mark notification as read |
+
+---
+
+## 11. Secure File Sharing & Analytics Reports (Phase 12)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/shares` | Bearer | Create zero-knowledge encrypted file share with X25519 recipient key envelope, expiry, optional Argon2id password, and max download limit |
+| `GET` | `/api/v1/shares` | Bearer | List shares created by caller |
+| `POST` | `/api/v1/shares/access` | Bearer (Recipient) | Authenticate recipient, enforce password/expiry/revocation/download limits, and return encrypted recipient key envelope |
+| `DELETE` | `/api/v1/shares/{share_id}` | Bearer | Immediately revoke share and linked key envelopes |
+| `GET` | `/api/v1/reports/summary` | Bearer (`reports:export` in org) | Live PostgreSQL backup, recovery, storage, device, and security analytics |
+| `GET` | `/api/v1/reports/export/csv` | Bearer (`reports:export` in org) | Export operational & security report as RFC 4180 CSV |
+| `GET` | `/api/v1/reports/export/pdf` | Bearer (`reports:export` in org) | Export operational & security report as binary PDF (`reportlab`) |
