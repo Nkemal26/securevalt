@@ -1,87 +1,47 @@
 # SecureVault — Intelligent Zero-Knowledge Cloud Backup, Cybersecurity & Disaster Recovery
 
-SecureVault is a standalone, multi-tenant, **zero-knowledge** cloud backup, cybersecurity monitoring, and disaster recovery platform built for both **individuals** and **organizations**.
+SecureVault is a standalone, multi-tenant, **zero-knowledge** cloud backup, cybersecurity monitoring, and disaster recovery platform for **individuals** and **organizations**.
 
-## Core Security Guarantees
+## Implemented Platform Modules (Phases 1–15)
 
-- **Zero-Knowledge Encryption**: Files are compressed and encrypted client-side using **AES-256-GCM** with unique 96-bit nonces and strict canonical AAD before leaving the device.
-- **No Plaintext Keys on Server**: The FastAPI backend, PostgreSQL database, Redis broker, AWS S3, AWS KMS, and Platform Super Admins never receive plaintext user encryption keys or plaintext file contents.
-- **Multi-Tenant Isolation**: Enforced at both the application RBAC/ABAC layer and the PostgreSQL Row-Level Security (RLS) layer.
-- **Tamper-Evident Accountability**: Hash-chained and Ed25519-signed audit logs with externally anchored checkpoints.
-- **No Mock Operational Data**: Every diagnostic, database query, backup job, cloud upload, and threat detection is backed by real services and honest status reporting.
+- **Identity & Access Management**: Argon2id password hashing, email verification, JWT + rotating refresh tokens with reuse-detection family revocation, AES-256-GCM encrypted TOTP MFA, 10 single-use recovery codes, cryptographic WebAuthn/Passkey verification (`signCount` replay guard), sliding-window rate limiting, suspicious login risk scoring & brute-force lockout, session management, and Platform Super Admin account suspension.
+- **Organizations & Multi-Tenancy**: Organizations, departments, hashed employee invitations, 7 canonical RBAC roles with PostgreSQL permission matrix, mandatory MFA policy, storage quotas, and database-enforced **PostgreSQL `FORCE ROW LEVEL SECURITY`**.
+- **Zero-Knowledge Encryption Engine**: Client-side chunked **AES-256-GCM** encryption, Zstandard compression *before* encryption, unique 96-bit nonces, canonical AAD binding, SHA-256 Merkle roots, Argon2id + HKDF subkey separation, X25519/Ed25519 key envelopes, key rotation with anti-downgrade checks, and offline Recovery Key commitment verification.
+- **Distributed Storage & AWS Cloud Integration**: Genuine `boto3` SigV4 AWS S3 service (presigned PUT/GET, multipart uploads, Versioning, Object Lock, HeadObject verification, honest `503` when unconfigured), plus modular Terraform AWS IaC (`S3 Primary + DR CRR + Audit Checkpoints + ECS Fargate + least-privilege IAM + KMS infra-only + SQS/SNS + WAFv2`).
+- **Encrypted File Management & Deduplication**: Nested folders, immutable version history, tenant-isolated HMAC-SHA-256 deduplication, SHA-256 chunk integrity verification, Trash/Restore, storage optimization analytics, and browser Web Crypto File Manager.
+- **Windows Desktop Backup Agent & Device Management**: Endpoint registration with Ed25519/X25519 keys, heartbeat monitoring, explicit authorized folder allowlists, isolation & revocation, plus Tauri 2 + restricted Rust backup agent core (`desktop/backup-agent/`).
+- **Automated Backup Engine & Verified Recovery**: Retention & backup policies (`full`, `incremental`, `differential`), job retry, chunk-verified clean `RecoveryPoint` snapshots, ransomware preservation holds, and cryptographically verified point-in-time recovery.
+- **AI Threat Detection, SOC, Tamper-Evident Audit & Notifications**: Trained `scikit-learn` Isolation Forest + Random Forest + deterministic behavioral rules (`sv-threat-v1.0`), safe automated containment (preserving clean recovery points & pausing active jobs), human-approved device isolation, hash-chained & Ed25519-signed `audit_logs` with external checkpoint anchoring, and in-app notifications.
+- **Secure File Sharing & Analytics Reports**: X25519 encrypted recipient key envelopes, optional Argon2id share passwords, download limits, immediate revocation, Recharts analytics dashboard, and live CSV + binary PDF (`reportlab`) report exports.
 
-## Architecture & Documentation
+## Complete Documentation Index (15/15 Required Documents)
 
-- [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
-- [Database Design & ERD](docs/database/DATABASE_DESIGN.md)
-- [Zero-Knowledge Encryption Design](docs/security/ENCRYPTION_DESIGN.md)
-- [Key Management & Recovery Protocol](docs/security/KEY_MANAGEMENT.md)
-- [Threat Model](docs/security/THREAT_MODEL.md)
-- [Security Architecture](docs/security/SECURITY_ARCHITECTURE.md)
-- [Security Policy](SECURITY.md)
-- [Project Status & Phase Tracker](PROJECT_STATUS.md)
+1. [README.md](README.md)
+2. [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md)
+3. [Database Design & ERD](docs/database/DATABASE_DESIGN.md)
+4. [REST API Documentation](docs/architecture/API_DOCUMENTATION.md)
+5. [Security Architecture](docs/security/SECURITY_ARCHITECTURE.md)
+6. [Threat Model](docs/security/THREAT_MODEL.md)
+7. [Zero-Knowledge Encryption Design](docs/security/ENCRYPTION_DESIGN.md)
+8. [Key Management & Recovery Protocol](docs/security/KEY_MANAGEMENT.md)
+9. [Backup & Recovery Architecture](docs/architecture/BACKUP_AND_RECOVERY.md)
+10. [AI Threat Detection](docs/architecture/AI_THREAT_DETECTION.md)
+11. [AWS Deployment & DR Guide](docs/deployment/AWS_DEPLOYMENT.md)
+12. [Automated Testing Report](docs/testing/TESTING_REPORT.md)
+13. [User Guide](docs/guides/USER_GUIDE.md)
+14. [Administrator Guide](docs/guides/ADMINISTRATOR_GUIDE.md)
+15. [Troubleshooting Guide](docs/guides/TROUBLESHOOTING.md)
 
-## Repository Structure
+## Quick Start
 
-```text
-securevault/
-├── frontend/        # React + TypeScript + Vite + Tailwind CSS web platform
-├── backend/         # FastAPI + SQLAlchemy + Alembic + PostgreSQL + Redis + Celery
-├── desktop/         # Tauri 2 + React + Rust Windows backup agent
-├── infrastructure/  # Dockerfiles, AWS Terraform IaC, monitoring configs
-├── ai-models/       # Datasets, training, evaluation & versioned ML models
-├── docs/            # Architecture, security, database, deployment & testing docs
-├── scripts/         # Operational and verification scripts
-├── docker-compose.yml
-└── .env.example
-```
-
-## Quick Start (Local Development)
-
-### Option 1: Docker Compose (Recommended)
-
-1. Copy the environment template and generate strong local secrets:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. Start PostgreSQL, Redis, FastAPI backend, Celery worker, and React frontend:
-   ```powershell
-   docker compose up --build
-   ```
-3. Run database migrations:
-   ```powershell
-   docker compose exec backend alembic upgrade head
-   ```
-4. Access the application:
-   - **Web Platform**: http://localhost:5173
-   - **Backend OpenAPI Docs**: http://localhost:8000/api/docs
-   - **Live System Health**: http://localhost:8000/api/v1/health/system
-
-### Option 2: Native Local Execution (Windows PowerShell)
-
-#### 1. Backend (FastAPI + Alembic)
+### Docker Compose
 ```powershell
-python -m venv backend\.venv
-.\backend\.venv\Scripts\Activate.ps1
-pip install -r backend\requirements.txt
-cd backend
-alembic upgrade head
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+Copy-Item .env.example .env
+docker compose up --build
+docker compose exec backend alembic upgrade head
 ```
 
-#### 2. Frontend (React + Vite)
+### Native Windows Verification (PostgreSQL 18 + Alembic + 26 Pytest Suites + Vite Build)
 ```powershell
-cd frontend
-npm install
-npm run dev
+powershell -ExecutionPolicy Bypass -File scripts\run_tests_with_pg.ps1
 ```
-
-#### 3. Run Automated Tests
-```powershell
-cd backend
-.\.venv\Scripts\pytest
-```
-
-## AWS Configuration Notice
-
-AWS S3, S3 Versioning, Object Lock, and Cross-Region Replication require real AWS credentials and bucket configuration in `.env` (or IAM roles in ECS Fargate). SecureVault never fakes AWS uploads; when AWS credentials are absent, the health endpoint and storage services explicitly report `aws_s3: not_configured`.
