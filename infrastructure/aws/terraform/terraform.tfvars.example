@@ -1,0 +1,8 @@
+environment        = "dev"
+aws_region         = "us-east-1"
+dr_region          = "us-west-2"
+bucket_name_prefix = "change-me-securevault-org"
+enable_object_lock = false
+object_lock_mode   = "GOVERNANCE"
+object_lock_days   = 30
+alert_email        = "security-ops@example.org"

@@ -92,3 +92,13 @@ All endpoints store ONLY key metadata, public keys, commitment hashes, and clien
 | `GET` | `/api/v1/keys` | Bearer | List caller's personal or organization-scoped key metadata (RLS-enforced) |
 | `POST` | `/api/v1/keys/{key_id}/rotate` | Bearer | Rotate key metadata to a strictly higher `key_version` and store fresh wrapped envelopes |
 | `POST` | `/api/v1/keys/recovery/verify` | Bearer | Verify client-computed recovery key commitment hash without transmitting the recovery key |
+
+---
+
+## 6. Distributed Storage & AWS S3 (Phase 5)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/storage/status` | Bearer | Honest live AWS S3 configuration status, bucket targets, KMS non-DEK assertion, and setup instructions |
+| `POST` | `/api/v1/storage/aws/verify` | Bearer | Executes real AWS `HeadBucket`, Versioning, Object Lock, Replication & Lifecycle audit (returns `503` when AWS is unconfigured) |
+| `GET` | `/api/v1/storage/quota` | Bearer | Returns personal or organization storage quota and deduplication policy |

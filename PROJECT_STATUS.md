@@ -2,7 +2,7 @@
 
 > **Last Updated**: 2026-12-21  
 > **GitHub Remote**: `https://github.com/Nkemal26/securevalt.git` (`main`)  
-> **Current Phase**: Phase 4 Completed & Verified — Proceeding to Phase 5 (AWS S3 Storage & Cloud Infrastructure)
+> **Current Phase**: Phase 5 Completed & Verified — Proceeding to Phase 6 (File Management System & Storage Optimization)
 
 ---
 
@@ -13,9 +13,9 @@
 | **Phase 1: Project Initialization & Architecture** | **Completed & Pushed** | Git repo, full layout, architecture/ERD/encryption/key-mgmt/threat-model/security docs, Docker Compose, FastAPI + Alembic `0001_initial_bootstrap` + React/TS/Vite/Tailwind verified live. |
 | **Phase 2 / Module 1: Identity & Access Management** | **Completed & Pushed** | Alembic `0002_identity_access_management`, Argon2id, email verification, JWT + refresh rotation with reuse detection, AES-256-GCM TOTP, 10 recovery codes, WebAuthn/Passkey verification, rate limiter, suspicious login scoring, Auth UI. |
 | **Phase 3 / Module 2: Organizations & Multi-Tenancy (RLS)** | **Completed & Pushed** | Alembic `0003_organizations_and_rls`, seeded role-permission matrix, PostgreSQL `FORCE ROW LEVEL SECURITY` verified via raw SQL isolation tests, invitation acceptance, last-owner protection, MFA enforcement policy, and Organizations Governance UI. |
-| **Phase 4 / Module 3: Zero-Knowledge Encryption Engine** | **Completed & Verified** | Alembic `0004_zk_key_management` (`encryption_key_metadata`, `key_envelopes`, `recovery_credentials` + PostgreSQL RLS), client reference engine (`zk_crypto.py`) with AES-256-GCM chunked encryption, zstd compression before encryption, unique 96-bit nonces, canonical AAD, Merkle roots, Argon2id+HKDF subkeys, X25519/Ed25519 envelopes, KDF/version anti-downgrade APIs, Web Crypto browser engine (`zeroKnowledge.ts`), and Vault Keys UI. |
-| **Phase 5 / Module 6: AWS S3 Storage & Cloud Infra** | Next Up | Real `boto3` AWS S3 integration (multipart, presigned URLs, Versioning, Object Lock metadata, verification, quotas), Terraform AWS IaC modules, and `AWS_DEPLOYMENT.md` DR guide. |
-| **Phase 6 / Module 4 & 7: File Management & Deduplication** | Not Started | Chunked uploads, folders, versions, trash, tenant-isolated deduplication, compression before encryption. |
+| **Phase 4 / Module 3: Zero-Knowledge Encryption Engine** | **Completed & Pushed** | Alembic `0004_zk_key_management`, `zk_crypto.py` (AES-256-GCM chunked, zstd before encryption, canonical AAD, Merkle roots, Argon2id+HKDF, X25519/Ed25519), KDF/version anti-downgrade APIs, Web Crypto `zeroKnowledge.ts`, Vault Keys UI. |
+| **Phase 5 / Module 6: AWS S3 Storage & Cloud Infra** | **Completed & Verified** | Real `boto3` SigV4 S3 service (`s3_service.py`: presigned PUT/GET, multipart, Versioning, Object Lock, HeadObject verification, honest `S3NotConfiguredError`), `/api/v1/storage/*` endpoints, complete Terraform AWS IaC (`s3_storage.tf`, `compute_and_security.tf`, WAFv2, KMS infra-only, CRR, least-privilege IAM), and `docs/deployment/AWS_DEPLOYMENT.md`. Live AWS bucket tests await user AWS credentials. |
+| **Phase 6 / Module 4 & 7: File Management & Deduplication** | Next Up | `files`, `file_versions`, `file_chunks`, `storage_objects` + RLS migration `0005`, chunked encrypted upload/download, tenant-isolated deduplication, folders, version history, search/filter, rename, trash/restore, and encrypted File Manager UI. |
 | **Phase 7 / Module 8 & 10: Windows Desktop Agent & Devices** | Not Started | Requires Rust/Cargo toolchain on host to compile Tauri 2 + Rust backup agent. |
 | **Phase 8 / Module 5: Automated Backup Engine** | Not Started | Full/incremental/differential policies, Celery workers, retries, verification. |
 | **Phase 9: Recovery & Disaster Resilience** | Not Started | Point-in-time recovery points, cryptographic integrity verification, DR procedures. |
@@ -42,6 +42,8 @@
 | 2026-12-21 | Phase 4 | Alembic `0004_zk_key_management` applied to PostgreSQL 18 | **PASS** | 3 ZK key/envelope/recovery tables + PostgreSQL `FORCE ROW LEVEL SECURITY` |
 | 2026-12-21 | Phase 4 | `pytest` (Phases 1–4, including tamper/AAD/reordering/downgrade tests) | **PASS** | **15/15 passed** in 22.22s against live PostgreSQL 18 |
 | 2026-12-21 | Phase 4 | `frontend`: `tsc --noEmit` & `vite build` | **PASS** | 0 errors; 1641 modules bundled cleanly |
+| 2026-12-21 | Phase 5 | `pytest` (Phases 1–5, including boto3 SigV4 S3 contract & unconfigured 503 tests) | **PASS** | **19/19 passed** in 20.83s against live PostgreSQL 18 |
+| 2026-12-21 | Phase 5 | `frontend`: `tsc --noEmit` & `vite build` | **PASS** | 0 errors; 1641 modules bundled cleanly |
 
 ---
 
