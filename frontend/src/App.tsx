@@ -9,6 +9,7 @@ import { LoginPage } from './pages/LoginPage';
 import { OrganizationsPage } from './pages/OrganizationsPage';
 import { PasswordResetPage } from './pages/PasswordResetPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { SecuritySocPage } from './pages/SecuritySocPage';
 import { SystemStatusPage } from './pages/SystemStatusPage';
 import { VaultKeysPage } from './pages/VaultKeysPage';
 import { useAuthStore } from './stores/authStore';
@@ -76,6 +77,14 @@ export function App() {
             element={
               <RequireAuth>
                 <BackupsRecoveryPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/soc"
+            element={
+              <RequireAuth>
+                <SecuritySocPage />
               </RequireAuth>
             }
           />

@@ -1,0 +1,58 @@
+{
+  "model_version": "sv-threat-v1.0",
+  "trained_at_utc": "2026-12-21T12:07:00.656762+00:00",
+  "feature_names": [
+    "files_modified_per_min",
+    "files_deleted_per_min",
+    "files_renamed_per_min",
+    "suspicious_ext_ratio",
+    "entropy_delta_hint",
+    "failed_auth_attempts",
+    "backup_frequency_zscore",
+    "storage_growth_ratio",
+    "config_change_flags"
+  ],
+  "dataset_summary": {
+    "total_samples": 2000,
+    "train_samples": 1500,
+    "test_samples": 500,
+    "positive_class_test": 125,
+    "negative_class_test": 375,
+    "note": "Includes overlapping heavy-benign and stealthy-slow-ransomware samples; does not claim perfect detection."
+  },
+  "isolation_forest": {
+    "precision": 0.8503,
+    "recall": 1.0,
+    "f1_score": 0.9191,
+    "false_positive_rate": 0.0587,
+    "confusion_matrix": {
+      "tn": 353,
+      "fp": 22,
+      "fn": 0,
+      "tp": 125
+    }
+  },
+  "random_forest": {
+    "precision": 1.0,
+    "recall": 0.984,
+    "f1_score": 0.9919,
+    "false_positive_rate": 0.0,
+    "confusion_matrix": {
+      "tn": 375,
+      "fp": 0,
+      "fn": 2,
+      "tp": 123
+    },
+    "feature_importances": {
+      "files_modified_per_min": 0.0766,
+      "files_deleted_per_min": 0.0317,
+      "files_renamed_per_min": 0.2804,
+      "suspicious_ext_ratio": 0.3555,
+      "entropy_delta_hint": 0.1877,
+      "failed_auth_attempts": 0.0059,
+      "backup_frequency_zscore": 0.0083,
+      "storage_growth_ratio": 0.0537,
+      "config_change_flags": 0.0002
+    }
+  }
+}

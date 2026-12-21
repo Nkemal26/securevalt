@@ -154,3 +154,21 @@ All file and chunk endpoints enforce PostgreSQL `FORCE ROW LEVEL SECURITY` and s
 | `POST` | `/api/v1/recovery-points/{rp_id}/preserve` | Bearer | Lock clean recovery point against pruning during incident response |
 | `POST/GET` | `/api/v1/recovery` | Bearer (`recovery:execute`) | Initiate ciphertext-verified recovery job or list recovery history |
 | `POST` | `/api/v1/recovery/{recovery_id}/confirm-verified` | Bearer | Record client cryptographic post-decryption verification proof |
+
+---
+
+## 10. AI Threat Detection, SOC, Tamper-Evident Audit & Notifications (Phases 10 & 11)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/security/models/metrics` | Bearer | Held-out evaluation metrics (Precision, Recall, F1, Confusion Matrix, FPR) |
+| `POST` | `/api/v1/security/telemetry` | Bearer | Evaluate endpoint behavioral telemetry via Isolation Forest + Random Forest + Rules; auto-preserves clean recovery points & pauses running backups on suspected attacks |
+| `GET` | `/api/v1/security/detections` | Bearer (`security:monitor`) | List AI threat detections |
+| `POST` | `/api/v1/security/detections/{id}/false-positive` | Bearer (`security:respond`) | Mark a detection as false positive |
+| `GET` | `/api/v1/security/incidents` | Bearer (`security:monitor`) | List SOC security incidents |
+| `POST` | `/api/v1/security/incidents/{id}/actions` | Bearer (`security:respond`) | Record investigation notes, approve device isolation, contain, or resolve incident |
+| `GET` | `/api/v1/audit/logs` | Bearer (`audit:read`) | List tamper-evident hash-chained & Ed25519-signed audit entries |
+| `POST` | `/api/v1/audit/verify` | Bearer | Cryptographically verify hash-chain links, sequence continuity, and Ed25519 signatures |
+| `POST` | `/api/v1/audit/checkpoint` | Bearer | Anchor signed external audit checkpoint |
+| `GET` | `/api/v1/notifications` | Bearer | List user security and backup notifications |
+| `POST` | `/api/v1/notifications/{id}/read` | Bearer | Mark notification as read |

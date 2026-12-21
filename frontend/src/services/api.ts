@@ -799,3 +799,92 @@ export const backupsApi = {
       true
     ),
 };
+
+export interface ThreatDetectionInfo {
+  id: string;
+  model_name: string;
+  model_version: string;
+  detection_category: string;
+  classification: 'anomaly' | 'suspected_attack' | 'confirmed_incident';
+  risk_score: number;
+  confidence: number;
+  severity: string;
+  supporting_features_json: Record<string, unknown>;
+  recommended_actions_json: string[];
+  is_false_positive: boolean | null;
+  detected_at: string;
+}
+
+export interface SecurityIncidentInfo {
+  id: string;
+  title: string;
+  description: string;
+  severity: string;
+  status: string;
+  device_id: string | null;
+  preserved_recovery_point_id: string | null;
+  actions_taken_json: Array<Record<string, unknown>>;
+  investigation_notes_json: Array<Record<string, unknown>>;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface AuditLogInfo {
+  id: string;
+  sequence_number: number;
+  action: string;
+  resource_type: string;
+  resource_id: string | null;
+  outcome: string;
+  entry_hash: string;
+  signing_key_id: string;
+  checkpoint_id: string | null;
+  created_at: string;
+}
+
+export interface NotificationInfo {
+  id: string;
+  category: string;
+  severity: string;
+  title: string;
+  body: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export const securityOpsApi = {
+  getModelMetrics: () =>
+    requestJson<Record<string, unknown>>('/security/models/metrics', {}, true),
+  listDetections: () =>
+    requestJson<ThreatDetectionInfo[]>('/security/detections', {}, true),
+  markFalsePositive: (id: string) =>
+    requestJson<ThreatDetectionInfo>(
+      `/security/detections/${id}/false-positive`,
+      { method: 'POST' },
+      true
+    ),
+  listIncidents: () =>
+    requestJson<SecurityIncidentInfo[]>('/security/incidents', {}, true),
+  incidentAction: (id: string, payload: { action: string; note?: string }) =>
+    requestJson<SecurityIncidentInfo>(
+      `/security/incidents/${id}/actions`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  listAuditLogs: () => requestJson<AuditLogInfo[]>('/audit/logs', {}, true),
+  verifyAuditChain: () =>
+    requestJson<{ valid: boolean; checked_entries: number; issues: string[] }>(
+      '/audit/verify',
+      { method: 'POST' },
+      true
+    ),
+  anchorCheckpoint: () =>
+    requestJson<{ anchored: boolean; checkpoint_id?: string; sequence_number?: number }>(
+      '/audit/checkpoint',
+      { method: 'POST' },
+      true
+    ),
+  listNotifications: () => requestJson<NotificationInfo[]>('/notifications', {}, true),
+  markNotificationRead: (id: string) =>
+    requestJson<{ message: string }>(`/notifications/${id}/read`, { method: 'POST' }, true),
+};

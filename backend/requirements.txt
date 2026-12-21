@@ -26,6 +26,13 @@ zstandard>=0.23.0
 # Cloud Integration (AWS)
 boto3>=1.35.0
 
+# AI / ML Threat Detection & Reporting
+numpy>=2.1.0
+pandas>=2.2.0
+scikit-learn>=1.6.0
+joblib>=1.4.0
+reportlab>=4.2.0
+
 # Testing & HTTP Client
 httpx>=0.28.0
 pytest>=8.3.0

@@ -11,6 +11,7 @@ import {
   LogOut,
   Moon,
   Shield,
+  ShieldAlert,
   ShieldCheck,
   Sun,
   UserPlus,
@@ -80,6 +81,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link to="/backups" className={navLinkClass('/backups')}>
                   <HardDriveDownload className="h-4 w-4" />
                   Backups &amp; Recovery
+                </Link>
+                <Link to="/soc" className={navLinkClass('/soc')}>
+                  <ShieldAlert className="h-4 w-4" />
+                  SOC &amp; AI
                 </Link>
                 <Link to="/vault-keys" className={navLinkClass('/vault-keys')}>
                   <KeyRound className="h-4 w-4" />

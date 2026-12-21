@@ -26,9 +26,17 @@ from app.models.organization import (
     Subscription,
     UsageRecord,
 )
+from app.models.security_ops import (
+    AuditLog,
+    Notification,
+    SecurityEvent,
+    SecurityIncident,
+    ThreatDetection,
+)
 from app.models.system import SystemSetting
 
 __all__ = [
+    "AuditLog",
     "AuthToken",
     "BackupJob",
     "BackupJobItem",
@@ -42,6 +50,7 @@ __all__ = [
     "KeyEnvelope",
     "LoginHistory",
     "MfaMethod",
+    "Notification",
     "Organization",
     "OrganizationMember",
     "Permission",
@@ -51,9 +60,12 @@ __all__ = [
     "RetentionPolicy",
     "Role",
     "RolePermission",
+    "SecurityEvent",
+    "SecurityIncident",
     "StorageObject",
     "Subscription",
     "SystemSetting",
+    "ThreatDetection",
     "UsageRecord",
     "User",
     "UserSession",
