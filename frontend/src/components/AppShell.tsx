@@ -1,6 +1,16 @@
 import { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Activity, LogIn, LogOut, Moon, Shield, ShieldCheck, Sun, UserPlus } from 'lucide-react';
+import {
+  Activity,
+  Building2,
+  LogIn,
+  LogOut,
+  Moon,
+  Shield,
+  ShieldCheck,
+  Sun,
+  UserPlus,
+} from 'lucide-react';
 import { authApi } from '../services/api';
 import { useAuthStore } from '../stores/authStore';
 import { useThemeStore } from '../stores/themeStore';
@@ -55,6 +65,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {user ? (
               <>
+                <Link to="/organizations" className={navLinkClass('/organizations')}>
+                  <Building2 className="h-4 w-4" />
+                  Organizations
+                </Link>
                 <Link to="/security" className={navLinkClass('/security')}>
                   <ShieldCheck className="h-4 w-4" />
                   Account &amp; Security

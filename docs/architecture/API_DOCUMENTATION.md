@@ -54,3 +54,26 @@
 | `GET` | `/api/v1/admin/users` | Platform Super Admin | List platform accounts |
 | `POST` | `/api/v1/admin/users/{user_id}/suspend` | Platform Super Admin | Suspend user account & immediately revoke all active sessions |
 | `POST` | `/api/v1/admin/users/{user_id}/unsuspend` | Platform Super Admin | Restore suspended account |
+
+---
+
+## 4. Organizations, Departments, Members & RBAC (Phase 3)
+
+All organization endpoints enforce both FastAPI RBAC/ABAC checks and PostgreSQL `FORCE ROW LEVEL SECURITY` bound to transaction-local `app.current_tenant_id`.
+
+| Method | Endpoint | Permission | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/organizations` | Authenticated | Register a new organization (creator becomes `organization_owner`) |
+| `GET` | `/api/v1/organizations` | Authenticated | List active organizations the caller belongs to |
+| `GET` | `/api/v1/organizations/{org_id}` | Active Member | Get organization details, quota, and caller's permissions |
+| `PATCH` | `/api/v1/organizations/{org_id}` | `orgs:manage` | Update organization name, quota, deduplication, MFA policy, or opt-in org recovery PK |
+| `GET` | `/api/v1/organizations/{org_id}/roles` | Active Member | List roles and live PostgreSQL permission matrix |
+| `POST` | `/api/v1/organizations/{org_id}/departments` | `orgs:manage` | Create RLS-isolated department |
+| `GET` | `/api/v1/organizations/{org_id}/departments` | Active Member | List organization departments |
+| `PATCH` | `/api/v1/organizations/{org_id}/departments/{dept_id}` | `orgs:manage` | Update department metadata or quota |
+| `DELETE` | `/api/v1/organizations/{org_id}/departments/{dept_id}` | `orgs:manage` | Delete department |
+| `POST` | `/api/v1/organizations/{org_id}/invitations` | `orgs:members_manage` | Invite member by email with hashed 7-day token, role, and optional department |
+| `POST` | `/api/v1/organizations/invitations/accept` | Authenticated | Accept single-use invitation matching caller's email |
+| `GET` | `/api/v1/organizations/{org_id}/members` | Active Member | List organization members and pending invitations |
+| `PATCH` | `/api/v1/organizations/{org_id}/members/{member_id}` | `orgs:members_manage` | Update member role, department, or status (protects last owner) |
+| `DELETE` | `/api/v1/organizations/{org_id}/members/{member_id}` | `orgs:members_manage` | Remove member (protects last owner) |

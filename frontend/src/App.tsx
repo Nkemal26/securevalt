@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { AccountSecurityPage } from './pages/AccountSecurityPage';
 import { LoginPage } from './pages/LoginPage';
+import { OrganizationsPage } from './pages/OrganizationsPage';
 import { PasswordResetPage } from './pages/PasswordResetPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { SystemStatusPage } from './pages/SystemStatusPage';
@@ -31,6 +32,14 @@ export function App() {
             element={
               <RequireAuth>
                 <AccountSecurityPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/organizations"
+            element={
+              <RequireAuth>
+                <OrganizationsPage />
               </RequireAuth>
             }
           />

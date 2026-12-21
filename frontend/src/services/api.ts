@@ -294,3 +294,136 @@ export const usersApi = {
     ),
   getLoginHistory: () => requestJson<LoginHistoryEntry[]>('/users/me/login-history', {}, true),
 };
+
+export interface OrganizationInfo {
+  id: string;
+  name: string;
+  slug: string;
+  owner_user_id: string;
+  storage_quota_bytes: number;
+  dedup_enabled: boolean;
+  org_recovery_enabled: boolean;
+  org_recovery_public_key_x25519: string | null;
+  require_mfa_for_members: boolean;
+  status: string;
+  created_at: string;
+  my_role_slug: string | null;
+  my_permissions: string[];
+}
+
+export interface DepartmentInfo {
+  id: string;
+  organization_id: string;
+  parent_department_id: string | null;
+  name: string;
+  description: string | null;
+  storage_quota_bytes: number | null;
+  created_at: string;
+}
+
+export interface OrganizationMemberInfo {
+  id: string;
+  organization_id: string;
+  user_id: string | null;
+  invited_email: string;
+  full_name: string | null;
+  department_id: string | null;
+  department_name: string | null;
+  role_slug: string;
+  role_name: string;
+  status: string;
+  joined_at: string | null;
+  created_at: string;
+  dev_invitation_token?: string | null;
+}
+
+export interface RolePermissionMatrix {
+  id: string;
+  name: string;
+  slug: string;
+  scope: string;
+  description: string | null;
+  permissions: string[];
+}
+
+export const orgsApi = {
+  list: () => requestJson<OrganizationInfo[]>('/organizations', {}, true),
+  create: (payload: {
+    name: string;
+    slug?: string;
+    storage_quota_bytes?: number;
+    dedup_enabled?: boolean;
+    require_mfa_for_members?: boolean;
+  }) =>
+    requestJson<OrganizationInfo>(
+      '/organizations',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  update: (
+    orgId: string,
+    payload: {
+      name?: string;
+      dedup_enabled?: boolean;
+      require_mfa_for_members?: boolean;
+      storage_quota_bytes?: number;
+    }
+  ) =>
+    requestJson<OrganizationInfo>(
+      `/organizations/${orgId}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      true
+    ),
+  listDepartments: (orgId: string) =>
+    requestJson<DepartmentInfo[]>(`/organizations/${orgId}/departments`, {}, true),
+  createDepartment: (
+    orgId: string,
+    payload: { name: string; description?: string; storage_quota_bytes?: number }
+  ) =>
+    requestJson<DepartmentInfo>(
+      `/organizations/${orgId}/departments`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  deleteDepartment: (orgId: string, deptId: string) =>
+    requestJson<{ message: string }>(
+      `/organizations/${orgId}/departments/${deptId}`,
+      { method: 'DELETE' },
+      true
+    ),
+  listMembers: (orgId: string) =>
+    requestJson<OrganizationMemberInfo[]>(`/organizations/${orgId}/members`, {}, true),
+  inviteMember: (
+    orgId: string,
+    payload: { email: string; role_slug: string; department_id?: string | null }
+  ) =>
+    requestJson<OrganizationMemberInfo>(
+      `/organizations/${orgId}/invitations`,
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  acceptInvitation: (invitation_token: string) =>
+    requestJson<OrganizationMemberInfo>(
+      '/organizations/invitations/accept',
+      { method: 'POST', body: JSON.stringify({ invitation_token }) },
+      true
+    ),
+  updateMember: (
+    orgId: string,
+    memberId: string,
+    payload: { role_slug?: string; status?: 'active' | 'suspended'; department_id?: string | null }
+  ) =>
+    requestJson<OrganizationMemberInfo>(
+      `/organizations/${orgId}/members/${memberId}`,
+      { method: 'PATCH', body: JSON.stringify(payload) },
+      true
+    ),
+  removeMember: (orgId: string, memberId: string) =>
+    requestJson<{ message: string }>(
+      `/organizations/${orgId}/members/${memberId}`,
+      { method: 'DELETE' },
+      true
+    ),
+  listRoles: (orgId: string) =>
+    requestJson<RolePermissionMatrix[]>(`/organizations/${orgId}/roles`, {}, true),
+};
