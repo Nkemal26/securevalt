@@ -31,6 +31,7 @@ SecureVault is a standalone, multi-tenant, **zero-knowledge** cloud backup, cybe
 13. [User Guide](docs/guides/USER_GUIDE.md)
 14. [Administrator Guide](docs/guides/ADMINISTRATOR_GUIDE.md)
 15. [Troubleshooting Guide](docs/guides/TROUBLESHOOTING.md)
+16. **[Complete System Architecture & User Manual (PDF)](docs/guides/SecureVault_System_and_User_Manual.pdf)** (regenerable via `backend\.venv\Scripts\python.exe scripts\generate_manual_pdf.py`)
 
 ## Quick Start
 
