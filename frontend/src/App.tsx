@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AppShell } from './components/AppShell';
 import { AccountSecurityPage } from './pages/AccountSecurityPage';
+import { BackupsRecoveryPage } from './pages/BackupsRecoveryPage';
 import { DevicesPage } from './pages/DevicesPage';
 import { FileManagerPage } from './pages/FileManagerPage';
 import { LoginPage } from './pages/LoginPage';
@@ -67,6 +68,14 @@ export function App() {
             element={
               <RequireAuth>
                 <DevicesPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/backups"
+            element={
+              <RequireAuth>
+                <BackupsRecoveryPage />
               </RequireAuth>
             }
           />

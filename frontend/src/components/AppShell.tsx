@@ -4,6 +4,7 @@ import {
   Activity,
   Building2,
   FolderLock,
+  HardDriveDownload,
   KeyRound,
   Laptop,
   LogIn,
@@ -75,6 +76,10 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <Link to="/devices" className={navLinkClass('/devices')}>
                   <Laptop className="h-4 w-4" />
                   Devices
+                </Link>
+                <Link to="/backups" className={navLinkClass('/backups')}>
+                  <HardDriveDownload className="h-4 w-4" />
+                  Backups &amp; Recovery
                 </Link>
                 <Link to="/vault-keys" className={navLinkClass('/vault-keys')}>
                   <KeyRound className="h-4 w-4" />

@@ -704,3 +704,98 @@ export const devicesApi = {
   revoke: (deviceId: string) =>
     requestJson<{ message: string }>(`/devices/${deviceId}`, { method: 'DELETE' }, true),
 };
+
+export interface BackupPolicyInfo {
+  id: string;
+  name: string;
+  backup_type: 'full' | 'incremental' | 'differential';
+  schedule_cron: string;
+  continuous_watch: boolean;
+  included_paths_json: string[];
+  excluded_patterns_json: string[];
+  bandwidth_limit_kbps: number | null;
+  dedup_enabled: boolean;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface BackupJobInfo {
+  id: string;
+  policy_id: string | null;
+  device_id: string | null;
+  backup_type: string;
+  trigger_source: string;
+  status: string;
+  total_files: number;
+  processed_files: number;
+  bytes_scanned: number;
+  bytes_uploaded: number;
+  bytes_deduplicated: number;
+  retry_count: number;
+  error_message: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export interface RecoveryPointInfo {
+  id: string;
+  backup_job_id: string;
+  file_count: number;
+  total_bytes: number;
+  is_clean: boolean;
+  is_preserved: boolean;
+  preservation_reason: string | null;
+  verified_at: string | null;
+  created_at: string;
+}
+
+export interface RecoveryJobInfo {
+  id: string;
+  recovery_point_id: string | null;
+  file_version_id: string | null;
+  status: string;
+  integrity_verified: boolean;
+  restored_files_count: number;
+  bytes_restored: number;
+  verification_proof_sha256: string | null;
+  created_at: string;
+}
+
+export const backupsApi = {
+  listPolicies: () => requestJson<BackupPolicyInfo[]>('/backups/policies', {}, true),
+  createPolicy: (payload: {
+    name: string;
+    backup_type: 'full' | 'incremental' | 'differential';
+    schedule_cron: string;
+    included_paths: string[];
+    bandwidth_limit_kbps?: number | null;
+  }) =>
+    requestJson<BackupPolicyInfo>(
+      '/backups/policies',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  listJobs: () => requestJson<BackupJobInfo[]>('/backups', {}, true),
+  startJob: (payload: {
+    policy_id?: string | null;
+    backup_type: 'full' | 'incremental' | 'differential';
+    trigger_source?: 'manual' | 'scheduled';
+  }) =>
+    requestJson<BackupJobInfo>('/backups', { method: 'POST', body: JSON.stringify(payload) }, true),
+  retryJob: (jobId: string) =>
+    requestJson<BackupJobInfo>(`/backups/${jobId}/retry`, { method: 'POST' }, true),
+  listRecoveryPoints: () => requestJson<RecoveryPointInfo[]>('/recovery-points', {}, true),
+  preserveRecoveryPoint: (rpId: string, reason: string) =>
+    requestJson<RecoveryPointInfo>(
+      `/recovery-points/${rpId}/preserve`,
+      { method: 'POST', body: JSON.stringify({ reason }) },
+      true
+    ),
+  listRecoveryJobs: () => requestJson<RecoveryJobInfo[]>('/recovery', {}, true),
+  startRecovery: (payload: { recovery_point_id: string }) =>
+    requestJson<RecoveryJobInfo>(
+      '/recovery',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+};

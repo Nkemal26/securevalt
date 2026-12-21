@@ -137,3 +137,20 @@ All file and chunk endpoints enforce PostgreSQL `FORCE ROW LEVEL SECURITY` and s
 | `POST` | `/api/v1/devices/{device_id}/isolate` | Bearer (`security:respond` in org) | Isolate suspected compromised device (halts backups while preserving cloud recovery points) |
 | `POST` | `/api/v1/devices/{device_id}/release-isolation` | Bearer (`security:respond` in org) | Release an isolated device back to active status |
 | `DELETE` | `/api/v1/devices/{device_id}` | Bearer | Permanently revoke endpoint and invalidate its device token |
+
+---
+
+## 9. Automated Backup Engine & Verified Recovery (Phases 8 & 9)
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST/GET` | `/api/v1/backups/retention-policies` | Bearer (`backups:manage`) | Configure retention windows, max versions, and S3 Object Lock governance/compliance modes |
+| `POST/GET` | `/api/v1/backups/policies` | Bearer (`backups:manage`) | Configure full/incremental/differential schedules, included/excluded paths, and bandwidth caps |
+| `POST/GET` | `/api/v1/backups` | Bearer (`backups:manage`) | Start or list backup jobs (blocks isolated/revoked devices with `409`) |
+| `POST` | `/api/v1/backups/{job_id}/complete` | Bearer | Commit processed items, verify chunk SHA-256 hashes, and create clean `RecoveryPoint` |
+| `POST` | `/api/v1/backups/{job_id}/fail` | Bearer | Record interrupted/failed transfer detail |
+| `POST` | `/api/v1/backups/{job_id}/retry` | Bearer | Spawn linked retry job with incremented `retry_count` |
+| `GET` | `/api/v1/recovery-points` | Bearer | List point-in-time recovery points |
+| `POST` | `/api/v1/recovery-points/{rp_id}/preserve` | Bearer | Lock clean recovery point against pruning during incident response |
+| `POST/GET` | `/api/v1/recovery` | Bearer (`recovery:execute`) | Initiate ciphertext-verified recovery job or list recovery history |
+| `POST` | `/api/v1/recovery/{recovery_id}/confirm-verified` | Bearer | Record client cryptographic post-decryption verification proof |
