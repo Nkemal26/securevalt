@@ -1,4 +1,5 @@
 from app.models.crypto import EncryptionKeyMetadata, KeyEnvelope, RecoveryCredential
+from app.models.files import FileChunk, FileVersion, StorageObject, VaultFile
 from app.models.iam import (
     AuthToken,
     LoginHistory,
@@ -22,6 +23,8 @@ __all__ = [
     "AuthToken",
     "Department",
     "EncryptionKeyMetadata",
+    "FileChunk",
+    "FileVersion",
     "KeyEnvelope",
     "LoginHistory",
     "MfaMethod",
@@ -31,9 +34,11 @@ __all__ = [
     "RecoveryCredential",
     "Role",
     "RolePermission",
+    "StorageObject",
     "Subscription",
     "SystemSetting",
     "UsageRecord",
     "User",
     "UserSession",
+    "VaultFile",
 ]

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Activity,
   Building2,
+  FolderLock,
   KeyRound,
   LogIn,
   LogOut,
@@ -66,6 +67,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 
             {user ? (
               <>
+                <Link to="/files" className={navLinkClass('/files')}>
+                  <FolderLock className="h-4 w-4" />
+                  Encrypted Files
+                </Link>
                 <Link to="/vault-keys" className={navLinkClass('/vault-keys')}>
                   <KeyRound className="h-4 w-4" />
                   Vault Keys

@@ -488,4 +488,166 @@ export const keysApi = {
       { method: 'POST', body: JSON.stringify({ key_commitment_hash }) },
       true
     ),
+  registerKeyWithEnvelopes: (payload: Record<string, unknown>) =>
+    requestJson<KeyMetadataInfo>(
+      '/keys/envelopes',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  listKeys: (organizationId?: string) =>
+    requestJson<KeyMetadataInfo[]>(
+      organizationId ? `/keys?organization_id=${organizationId}` : '/keys',
+      {},
+      true
+    ),
+};
+
+export interface FileVersionInfo {
+  id: string;
+  file_id: string;
+  version_number: number;
+  key_metadata_id: string | null;
+  plaintext_size_bytes: number;
+  compressed_size_bytes: number;
+  ciphertext_size_bytes: number;
+  plaintext_sha256: string;
+  ciphertext_merkle_root_sha256: string;
+  compression_algorithm: string;
+  chunk_count: number;
+  created_at: string;
+}
+
+export interface VaultFileInfo {
+  id: string;
+  owner_user_id: string;
+  organization_id: string | null;
+  parent_folder_id: string | null;
+  is_folder: boolean;
+  display_name: string;
+  mime_type: string | null;
+  current_version_number: number;
+  logical_size_bytes: number;
+  is_deleted: boolean;
+  deleted_at: string | null;
+  created_at: string;
+  updated_at: string;
+  versions: FileVersionInfo[];
+}
+
+export interface StorageAnalyticsInfo {
+  scope: string;
+  file_count: number;
+  folder_count: number;
+  version_count: number;
+  logical_bytes: number;
+  compressed_bytes: number;
+  stored_ciphertext_bytes: number;
+  dedup_saved_bytes: number;
+  compression_ratio: number;
+  quota_bytes: number;
+  storage_providers: string[];
+}
+
+export interface FileVersionManifestInfo {
+  file_id: string;
+  display_name: string;
+  version_number: number;
+  key_metadata_id: string | null;
+  plaintext_size_bytes: number;
+  plaintext_sha256: string;
+  ciphertext_merkle_root_sha256: string;
+  chunks: Array<{
+    storage_object_id: string;
+    storage_provider: string;
+    chunk_index: number;
+    plaintext_offset: number;
+    plaintext_length: number;
+    compressed_length: number;
+    compression_id: string;
+    nonce_b64: string;
+    aad_b64: string;
+    ciphertext_length: number;
+    ciphertext_sha256: string;
+  }>;
+}
+
+export const filesApi = {
+  list: (params?: { parent_folder_id?: string | null; q?: string; include_deleted?: boolean }) => {
+    const sp = new URLSearchParams();
+    if (params?.parent_folder_id) sp.set('parent_folder_id', params.parent_folder_id);
+    if (params?.q) sp.set('q', params.q);
+    if (params?.include_deleted) sp.set('include_deleted', 'true');
+    const qs = sp.toString();
+    return requestJson<VaultFileInfo[]>(`/files${qs ? `?${qs}` : ''}`, {}, true);
+  },
+  createFolder: (payload: { display_name: string; parent_folder_id?: string | null }) =>
+    requestJson<VaultFileInfo>(
+      '/files/folders',
+      { method: 'POST', body: JSON.stringify(payload) },
+      true
+    ),
+  uploadEncryptedChunk: async (payload: {
+    ciphertext: Uint8Array;
+    ciphertextSha256: string;
+    tenantChunkHash?: string;
+  }) => {
+    const form = new FormData();
+    form.append('ciphertext_sha256', payload.ciphertextSha256);
+    if (payload.tenantChunkHash) {
+      form.append('tenant_chunk_hash', payload.tenantChunkHash);
+    }
+    const copy = new Uint8Array(payload.ciphertext.byteLength);
+    copy.set(payload.ciphertext);
+    form.append('chunk_file', new Blob([copy], { type: 'application/octet-stream' }), 'chunk.enc');
+
+    const token = useAuthStore.getState().accessToken;
+    const resp = await fetch(`${API_BASE_URL}/files/chunks/upload`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: form,
+      credentials: 'include',
+    });
+    if (!resp.ok) {
+      throw new ApiError(resp.status, `Chunk upload failed (${resp.status})`);
+    }
+    return (await resp.json()) as {
+      storage_object_id: string;
+      storage_provider: string;
+      s3_key: string;
+      ciphertext_size_bytes: number;
+      ciphertext_sha256: string;
+      deduplicated: boolean;
+    };
+  },
+  commitFile: (payload: Record<string, unknown>) =>
+    requestJson<VaultFileInfo>('/files', { method: 'POST', body: JSON.stringify(payload) }, true),
+  getVersionManifest: (fileId: string, versionNumber: number) =>
+    requestJson<FileVersionManifestInfo>(
+      `/files/${fileId}/versions/${versionNumber}/manifest`,
+      {},
+      true
+    ),
+  downloadEncryptedChunk: async (storageObjectId: string): Promise<Uint8Array> => {
+    const token = useAuthStore.getState().accessToken;
+    const resp = await fetch(`${API_BASE_URL}/files/chunks/${storageObjectId}/download`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      credentials: 'include',
+    });
+    if (!resp.ok) {
+      throw new ApiError(resp.status, `Chunk download failed (${resp.status})`);
+    }
+    return new Uint8Array(await resp.arrayBuffer());
+  },
+  rename: (fileId: string, display_name: string) =>
+    requestJson<VaultFileInfo>(
+      `/files/${fileId}`,
+      { method: 'PATCH', body: JSON.stringify({ display_name }) },
+      true
+    ),
+  softDelete: (fileId: string) =>
+    requestJson<{ message: string }>(`/files/${fileId}`, { method: 'DELETE' }, true),
+  restoreTrash: (fileId: string) =>
+    requestJson<VaultFileInfo>(`/files/${fileId}/restore-trash`, { method: 'POST' }, true),
+  getStorageAnalytics: () =>
+    requestJson<StorageAnalyticsInfo>('/files/analytics/storage', {}, true),
 };

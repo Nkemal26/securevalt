@@ -102,3 +102,24 @@ All endpoints store ONLY key metadata, public keys, commitment hashes, and clien
 | `GET` | `/api/v1/storage/status` | Bearer | Honest live AWS S3 configuration status, bucket targets, KMS non-DEK assertion, and setup instructions |
 | `POST` | `/api/v1/storage/aws/verify` | Bearer | Executes real AWS `HeadBucket`, Versioning, Object Lock, Replication & Lifecycle audit (returns `503` when AWS is unconfigured) |
 | `GET` | `/api/v1/storage/quota` | Bearer | Returns personal or organization storage quota and deduplication policy |
+
+---
+
+## 7. Encrypted File Management & Deduplication (Phase 6)
+
+All file and chunk endpoints enforce PostgreSQL `FORCE ROW LEVEL SECURITY` and store ciphertext chunks only (verified via SHA-256 on upload and download).
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/files/folders` | Bearer | Create personal or organization folder |
+| `POST` | `/api/v1/files/dedup/check` | Bearer | Tenant-isolated HMAC-SHA-256 deduplication lookup (respects `dedup_enabled`) |
+| `POST` | `/api/v1/files/chunks/upload` | Bearer | Upload SHA-256-verified ciphertext chunk (enforces storage quota) |
+| `POST` | `/api/v1/files` | Bearer | Commit new encrypted file or append new immutable `file_version` |
+| `GET` | `/api/v1/files` | Bearer | List/search files & folders (`q`, `parent_folder_id`, `include_deleted`) |
+| `GET` | `/api/v1/files/{file_id}` | Bearer | File metadata and full immutable version history |
+| `GET` | `/api/v1/files/{file_id}/versions/{version_number}/manifest` | Bearer | Chunk manifest + Merkle root + nonces/AAD for zero-knowledge decryption |
+| `GET` | `/api/v1/files/chunks/{storage_object_id}/download` | Bearer | Stream SHA-256-verified encrypted chunk ciphertext |
+| `PATCH` | `/api/v1/files/{file_id}` | Bearer | Rename or move file/folder |
+| `DELETE` | `/api/v1/files/{file_id}` | Bearer | Soft-delete to Trash while preserving historical versions |
+| `POST` | `/api/v1/files/{file_id}/restore-trash` | Bearer | Restore file/folder from Trash |
+| `GET` | `/api/v1/files/analytics/storage` | Bearer | Live PostgreSQL storage, compression, and deduplication savings analytics |

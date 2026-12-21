@@ -64,6 +64,7 @@ override.tf.json
 *.sqlite3
 postgres_data/
 redis_data/
+backend/local_encrypted_vault/
 
 # AI model artifacts (large binaries tracked separately or via release artifacts)
 ai-models/datasets/*.csv
